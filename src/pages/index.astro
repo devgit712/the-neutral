@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+<Base title="Latest news" description="Latest news summaries with links to the original sources.">
+  <h1>Latest news</h1>
+  <ul>
+    {posts.map((p) => (
+      <li>
+        <a href={`/posts/${p.id}/`}>{p.data.title}</a><br />
+        <small>{p.data.date.toISOString().slice(0, 10)} &middot; {p.data.source}</small>
+      </li>
+    ))}
+  </ul>
+</Base>

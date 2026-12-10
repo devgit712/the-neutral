@@ -1,0 +1,52 @@
+name: Fetch news
+
+on:
+  schedule:
+    - cron: "0 * * * *"   # every hour
+  workflow_dispatch:       # lets you run it manually
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install feedparser
+
+      - id: fetch
+        run: python scripts/fetch_news.py
+
+      - id: pr
+        if: steps.fetch.outputs.count != '0'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: news/incoming
+          title: "Review: ${{ steps.fetch.outputs.count }} new articles"
+          commit-message: "Add ${{ steps.fetch.outputs.count }} fetched articles"
+          body: |
+            Edit each post (add your own take), delete any you don't want, then merge to publish.
+
+            ${{ steps.fetch.outputs.body }}
+          add-paths: |
+            src/content/posts/**
+            data/seen.json
+
+      # Optional Telegram alert. Add secrets TELEGRAM_TOKEN and TELEGRAM_CHAT_ID.
+      - name: Telegram notify
+        if: steps.pr.outputs.pull-request-url != '' && env.TG_TOKEN != ''
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+        run: |
+          curl -s "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            -d chat_id="${TG_CHAT}" \
+            -d text="New articles to review: ${PR_URL}"
