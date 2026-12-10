@@ -2,8 +2,8 @@ name: Fetch news
 
 on:
   schedule:
-    - cron: "0 * * * *"   # every hour
-  workflow_dispatch:       # lets you run it manually
+    - cron: "*/30 * * * *"   # every 30 minutes
+  workflow_dispatch:          # lets you run it manually
 
 permissions:
   contents: write
@@ -12,6 +12,8 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    env:
+      TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,10 +31,11 @@ jobs:
         uses: peter-evans/create-pull-request@v7
         with:
           branch: news/incoming
-          title: "Review: ${{ steps.fetch.outputs.count }} new articles"
-          commit-message: "Add ${{ steps.fetch.outputs.count }} fetched articles"
+          title: "Review: ${{ steps.fetch.outputs.count }} new stories"
+          commit-message: "Add ${{ steps.fetch.outputs.count }} new stories"
           body: |
-            Edit each post (add your own take), delete any you don't want, then merge to publish.
+            Open each file, finish or edit it, then merge to publish.
+            Story briefs are hidden until you write the article and change `draft: true` to `draft: false`.
 
             ${{ steps.fetch.outputs.body }}
           add-paths: |
@@ -43,10 +46,9 @@ jobs:
       - name: Telegram notify
         if: steps.pr.outputs.pull-request-url != '' && env.TG_TOKEN != ''
         env:
-          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
           PR_URL: ${{ steps.pr.outputs.pull-request-url }}
         run: |
           curl -s "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
             -d chat_id="${TG_CHAT}" \
-            -d text="New articles to review: ${PR_URL}"
+            -d text="New stories to review: ${PR_URL}"

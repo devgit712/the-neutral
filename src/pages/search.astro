@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, fmtDate } from '../lib/posts';
+
+const posts = await getPosts();
+const index = posts.map((p) => ({
+  t: p.data.title,
+  d: p.data.description,
+  c: p.data.category,
+  u: `/posts/${p.id}/`,
+  date: fmtDate(p.data.date),
+}));
+const json = JSON.stringify(index).replace(/</g, '\\u003c');
+---
+<Base title="Search" description="Search all stories.">
+  <h1>Search</h1>
+  <input id="q" type="search" placeholder="Type to search stories..." autocomplete="off" />
+  <ul id="results" class="results"></ul>
+  <script type="application/json" id="idx" set:html={json} />
+  <script is:inline>
+    var data = JSON.parse(document.getElementById('idx').textContent);
+    var q = document.getElementById('q');
+    var out = document.getElementById('results');
+    function run() {
+      var term = q.value.trim().toLowerCase();
+      out.innerHTML = '';
+      if (!term) return;
+      var hits = data.filter(function (p) { return (p.t + ' ' + p.d + ' ' + p.c).toLowerCase().indexOf(term) !== -1; });
+      if (hits.length === 0) { var li = document.createElement('li'); li.textContent = 'No stories found.'; out.appendChild(li); return; }
+      hits.forEach(function (p) {
+        var li = document.createElement('li');
+        var a = document.createElement('a'); a.href = p.u; a.textContent = p.t;
+        var m = document.createElement('div'); m.className = 'meta'; m.textContent = p.c + ' · ' + p.date;
+        li.appendChild(a); li.appendChild(m); out.appendChild(li);
+      });
+    }
+    q.addEventListener('input', run);
+    q.value = new URLSearchParams(location.search).get('q') || '';
+    run();
+  </script>
+</Base>

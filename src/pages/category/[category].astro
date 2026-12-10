@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, slugCategory } from '../../lib/posts';
+import { CATEGORIES } from '../../config';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((name) => ({ params: { category: slugCategory(name) }, props: { name } }));
+}
+
+const { name } = Astro.props;
+const posts = (await getPosts()).filter((p) => p.data.category === name);
+---
+<Base title={name} description={`Latest ${name} news and analysis.`}>
+  <h1>{name}</h1>
+  {posts.length === 0 && <p>No stories in this section yet.</p>}
+  <div class="grid">{posts.map((p) => <PostCard post={p} />)}</div>
+</Base>

@@ -1,32 +1,100 @@
 ---
-const { title, description = 'Latest news, summarised.' } = Astro.props;
+import { SITE_NAME, SITE_TAGLINE, CATEGORIES, GOOGLE_VERIFICATION } from '../config';
+import { getPosts, slugCategory } from '../lib/posts';
+
+const { title, description = SITE_TAGLINE, image, type = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title === SITE_NAME ? `${SITE_NAME} - ${SITE_TAGLINE}` : `${title} | ${SITE_NAME}`;
+const posts = await getPosts();
+const cutoff = Date.now() - 48 * 3600 * 1000; // breaking banner shows stories from the last 48 hours
+const breaking = posts.filter((p) => p.data.breaking && p.data.date.valueOf() > cutoff).slice(0, 4);
+const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | My News</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <style>
-      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 1rem; line-height: 1.6; color: #1a1a1a; }
-      header, footer { padding: 0.75rem 0; border-bottom: 1px solid #ddd; }
-      footer { border-top: 1px solid #ddd; border-bottom: none; margin-top: 2rem; color: #666; font-size: 0.9rem; }
-      header a { margin-right: 0.75rem; font-weight: 600; text-decoration: none; }
-      li { margin-bottom: 0.75rem; }
-      a { color: #0a58ca; }
-    </style>
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    {GOOGLE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_VERIFICATION} />}
+    <slot name="head" />
   </head>
   <body>
-    <header>
-      <a href="/">My News</a>
-      <a href="/about/">About</a>
-      <a href="/contact/">Contact</a>
-      <a href="/privacy/">Privacy</a>
+    <div class="topbar"><div class="wrap">{today}</div></div>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="brand" href="/">{SITE_NAME}</a>
+        <form action="/search/" method="get" class="search-form" role="search">
+          <input type="search" name="q" placeholder="Search news" aria-label="Search news" />
+        </form>
+      </div>
+      <nav class="wrap nav">
+        <a href="/">Home</a>
+        {CATEGORIES.map((c) => <a href={`/category/${slugCategory(c)}/`}>{c}</a>)}
+      </nav>
     </header>
-    <main><slot /></main>
-    <footer>&copy; My News</footer>
+    {breaking.length > 0 && (
+      <div class="breaking-bar">
+        <div class="wrap">
+          <strong>BREAKING</strong>
+          {breaking.map((p) => <a href={`/posts/${p.id}/`}>{p.data.title}</a>)}
+        </div>
+      </div>
+    )}
+    <main class="wrap"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/editorial-policy/">Editorial policy</a> ·
+          <a href="/privacy/">Privacy</a> · <a href="/rss.xml">RSS</a>
+        </p>
+        <p>&copy; {new Date().getFullYear()} {SITE_NAME}. Stories link to and credit their original sources.</p>
+      </div>
+    </footer>
   </body>
 </html>
+
+<style is:global>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#161616; --muted:#666; --line:#ddd; --accent:#bb1919; --link:#0a58ca; --card:#f6f6f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121212; --fg:#eee; --muted:#aaa; --line:#333; --accent:#ff4b4b; --link:#6ea8fe; --card:#1c1c1c; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
+  a { color:inherit; text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 1rem; }
+  .topbar { background:var(--card); font-size:.8rem; color:var(--muted); padding:.3rem 0; border-bottom:1px solid var(--line); }
+  .header-row { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-top:.8rem; padding-bottom:.4rem; flex-wrap:wrap; }
+  .brand { font-size:2rem; font-weight:800; letter-spacing:-.5px; color:var(--accent); }
+  .search-form input { padding:.45rem .7rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); min-width:12rem; }
+  .nav { display:flex; gap:1rem; overflow-x:auto; white-space:nowrap; padding-top:.4rem; padding-bottom:.6rem; border-bottom:3px solid var(--accent); font-weight:600; }
+  .breaking-bar { background:var(--accent); color:#fff; padding:.45rem 0; font-size:.95rem; }
+  .breaking-bar .wrap { display:flex; gap:1rem; overflow-x:auto; white-space:nowrap; }
+  .breaking-bar a { color:#fff; }
+  main { padding-top:1.2rem; padding-bottom:2rem; min-height:60vh; }
+  h1 { line-height:1.2; } h2.section { border-top:3px solid var(--accent); padding-top:.5rem; margin-top:2rem; font-size:1.3rem; }
+  .grid { display:grid; gap:1.2rem; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
+  .hero { display:grid; gap:1.5rem; grid-template-columns:2fr 1fr; }
+  @media (max-width:760px) { .hero { grid-template-columns:1fr; } }
+  .lead h2 { font-size:2rem; line-height:1.2; margin:.3rem 0; }
+  .card img, .lead img { width:100%; height:auto; border-radius:6px; }
+  .card h3 { margin:.2rem 0; font-size:1.1rem; line-height:1.3; }
+  .kicker { margin:0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; }
+  .tag-breaking { background:var(--accent); color:#fff; padding:.05rem .4rem; border-radius:3px; margin-right:.4rem; }
+  .summary { color:var(--muted); margin:.2rem 0; } .meta { color:var(--muted); font-size:.8rem; margin:.2rem 0; }
+  .article { max-width:720px; margin:0 auto; } .article .body { font-size:1.1rem; } .article .body img { max-width:100%; height:auto; }
+  .article h1 { font-size:2.1rem; }
+  .sources { border-top:1px solid var(--line); margin-top:2rem; padding-top:1rem; font-size:.95rem; }
+  .sources a, .article .body a { color:var(--link); text-decoration:underline; }
+  .site-footer { border-top:1px solid var(--line); background:var(--card); padding:1.5rem 0; font-size:.9rem; color:var(--muted); }
+  .results { list-style:none; padding:0; } .results li { padding:.7rem 0; border-bottom:1px solid var(--line); }
+  #q { width:100%; padding:.7rem; font-size:1.1rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+</style>

@@ -1,0 +1,15 @@
+---
+import { fmtDate } from '../lib/posts';
+const { post, showSummary = true } = Astro.props;
+const url = `/posts/${post.id}/`;
+---
+<article class="card">
+  {post.data.image && <a href={url}><img src={post.data.image} alt="" loading="lazy" /></a>}
+  <p class="kicker">
+    {post.data.breaking && <span class="tag-breaking">Breaking</span>}
+    <span>{post.data.category}</span>
+  </p>
+  <h3><a href={url}>{post.data.title}</a></h3>
+  {showSummary && post.data.description && <p class="summary">{post.data.description}</p>}
+  <p class="meta">{fmtDate(post.data.date)}</p>
+</article>

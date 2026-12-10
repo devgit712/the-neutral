@@ -6,9 +6,16 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    source: z.string(),
-    sourceUrl: z.string().url(),
-    description: z.string(),
+    description: z.string().default(''),
+    category: z.string().default('World'),
+    author: z.string().default('Staff Reporter'),
+    image: z.string().optional(),
+    breaking: z.boolean().default(false),
+    draft: z.boolean().default(false),
+    source: z.string().optional(),
+    sourceUrl: z.string().url().optional(),
+    sources: z.array(z.object({ name: z.string(), url: z.string().url() })).default([]),
+    license: z.string().optional(),
   }),
 });
 
