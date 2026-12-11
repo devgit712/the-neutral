@@ -1,8 +1,8 @@
-name: Fetch news for editorial review
+﻿name: Fetch news for editorial review
 
 on:
   schedule:
-    - cron: "17 * * * *" # hourly; GitHub may delay scheduled jobs during busy periods
+    - cron: "*/10 * * * *" # hourly; GitHub may delay scheduled jobs during busy periods
   workflow_dispatch:
 
 permissions:
