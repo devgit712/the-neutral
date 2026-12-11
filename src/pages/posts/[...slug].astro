@@ -15,6 +15,7 @@ const { Content } = await render(post);
 const all = await getPosts();
 const related = all.filter((p) => p.id !== post.id && p.data.category === post.data.category).slice(0, 3);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imgDate = post.data.imageDate ?? post.data.date;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'NewsArticle',
@@ -38,7 +39,16 @@ const credits = post.data.sources.length > 0
     </p>
     <h1>{post.data.title}</h1>
     <p class="meta">By {post.data.author} · {fmtDate(post.data.date)}</p>
-    {post.data.image && <img src={post.data.image} alt="" style="width:100%;height:auto;border-radius:6px" />}
+    {post.data.image && (
+      <figure class="figure">
+        <img src={post.data.image} alt={post.data.imageAlt ?? post.data.imageCaption ?? post.data.title} />
+        <figcaption>
+          {post.data.imageCaption && <span class="cap">{post.data.imageCaption}</span>}
+          {post.data.imageCredit && <span class="credit"> ({post.data.imageCredit})</span>}
+          <time class="img-date" datetime={imgDate.toISOString()}>{fmtDate(imgDate)}</time>
+        </figcaption>
+      </figure>
+    )}
     <div class="body"><Content /></div>
     {credits.length > 0 && (
       <div class="sources">
@@ -55,3 +65,10 @@ const credits = post.data.sources.length > 0
     </>
   )}
 </Base>
+
+<style>
+  .figure { margin: 1rem 0 1.5rem; }
+  .figure img { width: 100%; height: auto; border-radius: 6px; display: block; }
+  .figure figcaption { font-size: .85rem; color: var(--muted); margin-top: .4rem; line-height: 1.4; }
+  .figure .img-date { display: block; font-size: .8rem; margin-top: .15rem; }
+</style>
