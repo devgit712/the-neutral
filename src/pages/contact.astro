@@ -1,7 +1,60 @@
----
+﻿---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Contact" description="Contact this news site.">
-  <h1>Contact</h1>
-  <p>EDIT ME: add your real email address, for example hello@yourdomain.com.</p>
+
+<Base
+  title="Contact The Neutral"
+  description="Contact The Neutral for editorial enquiries, corrections, news tips and general feedback."
+>
+  <article class="info-page">
+    <h1>Contact The Neutral</h1>
+
+    <p class="intro">
+      We welcome communication from readers, organisations,
+      researchers and members of the public.
+    </p>
+
+    <h2>Editorial Enquiries</h2>
+    <p>
+      For questions about published articles, reporting or
+      editorial decisions, contact us by email.
+    </p>
+    <p>
+      <a href="mailto:davidodenniyi@gmail.com">davidodenniyi@gmail.com</a>
+    </p>
+
+    <h2>Corrections and Feedback</h2>
+    <p>
+      If you identify inaccurate information in any of our articles,
+      please contact us with the article headline or URL, the
+      information you believe is incorrect and supporting evidence
+      where available.
+    </p>
+
+    <h2>News Tips and Story Suggestions</h2>
+    <p>
+      We welcome relevant story suggestions, news tips and
+      information that may contribute to public-interest reporting.
+    </p>
+
+    <h2>General Enquiries</h2>
+    <p>
+      For other questions, comments or suggestions, contact
+      The Neutral using the email address below.
+    </p>
+
+    <p class="contact-email">
+      <a href="mailto:davidodenni@gmail.com">davidodenni@gmail.com</a>
+    </p>
+  </article>
 </Base>
+
+<style>
+  .info-page { max-width:800px; margin:0 auto; padding:1rem 0 3rem; }
+  .info-page h1 { font-size:2.5rem; margin-bottom:1rem; }
+  .info-page h2 { margin-top:2rem; font-size:1.4rem; }
+  .info-page p { font-size:1.05rem; line-height:1.85; }
+  .info-page .intro { font-size:1.2rem; color:#56616d; }
+  .info-page a { color:#174f83; text-decoration:underline; }
+  .contact-email { font-weight:700; font-size:1.2rem; }
+</style>

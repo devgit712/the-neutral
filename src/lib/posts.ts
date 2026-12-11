@@ -1,13 +1,13 @@
 import { getCollection } from 'astro:content';
 
-// All published posts (drafts are hidden), newest first.
+// Drafts never enter public pages, feeds, search results or the sitemap.
 export async function getPosts() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
 export function slugCategory(name: string) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
 export function fmtDate(d: Date) {

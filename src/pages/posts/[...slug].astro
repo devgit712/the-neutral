@@ -3,72 +3,38 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
 import { getPosts, slugCategory, fmtDate } from '../../lib/posts';
-import { SITE_NAME } from '../../config';
-
+import { SITE_NAME, SITE_URL } from '../../config';
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
-
 const { post } = Astro.props;
 const { Content } = await render(post);
 const all = await getPosts();
-const related = all.filter((p) => p.id !== post.id && p.data.category === post.data.category).slice(0, 3);
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const related = all.filter((p) => p.id !== post.id && p.data.category.toLowerCase() === post.data.category.toLowerCase()).slice(0, 4);
+const canonical = post.data.canonicalUrl ?? new URL(Astro.url.pathname, SITE_URL).href;
 const imgDate = post.data.imageDate ?? post.data.date;
 const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'NewsArticle',
-  headline: post.data.title,
-  datePublished: post.data.date.toISOString(),
-  author: [{ '@type': 'Person', name: post.data.author }],
-  publisher: { '@type': 'Organization', name: SITE_NAME },
-  mainEntityOfPage: canonical,
-  ...(post.data.image ? { image: [post.data.image] } : {}),
+  '@context': 'https://schema.org', '@type': 'NewsArticle',
+  headline: post.data.title, description: post.data.description,
+  datePublished: post.data.date.toISOString(), dateModified: (post.data.updatedDate ?? post.data.date).toISOString(),
+  articleSection: post.data.category, keywords: post.data.keywords,
+  author: [{ '@type': 'Person', name: post.data.author, ...(post.data.authorUrl ? { url: post.data.authorUrl } : {}) }],
+  publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL }, mainEntityOfPage: canonical,
+  ...(post.data.image ? { image: [post.data.image.startsWith('http') ? post.data.image : new URL(post.data.image, SITE_URL).href] } : {}),
 };
-const credits = post.data.sources.length > 0
-  ? post.data.sources
-  : post.data.sourceUrl ? [{ name: post.data.source ?? 'Original source', url: post.data.sourceUrl }] : [];
+const credits = post.data.sources.length > 0 ? post.data.sources : post.data.sourceUrl ? [{ name: post.data.source ?? 'Original source', url: post.data.sourceUrl }] : [];
 ---
-<Base title={post.data.title} description={post.data.description || undefined} image={post.data.image} type="article">
+<Base title={post.data.title} description={post.data.description || undefined} image={post.data.image} type="article" canonicalUrl={canonical}>Url={post.data.canonicalUrl}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   <article class="article">
-    <p class="kicker">
-      {post.data.breaking && <span class="tag-breaking">Breaking</span>}
-      <a href={`/category/${slugCategory(post.data.category)}/`}>{post.data.category}</a>
-    </p>
+    <p class="kicker">{post.data.breaking && <span class="tag-breaking">Breaking</span>}<a href={`/category/${slugCategory(post.data.category)}/`}>{post.data.category}</a></p>
     <h1>{post.data.title}</h1>
-    <p class="meta">By {post.data.author} · {fmtDate(post.data.date)}</p>
-    {post.data.image && (
-      <figure class="figure">
-        <img src={post.data.image} alt={post.data.imageAlt ?? post.data.imageCaption ?? post.data.title} />
-        <figcaption>
-          {post.data.imageCaption && <span class="cap">{post.data.imageCaption}</span>}
-          {post.data.imageCredit && <span class="credit"> ({post.data.imageCredit})</span>}
-          <time class="img-date" datetime={imgDate.toISOString()}>{fmtDate(imgDate)}</time>
-        </figcaption>
-      </figure>
-    )}
+    <p class="meta">By {post.data.author}{post.data.authorRole ? `, ${post.data.authorRole}` : ''} Â· Published {fmtDate(post.data.date)}{post.data.updatedDate ? ` Â· Updated ${fmtDate(post.data.updatedDate)}` : ''}</p>
+    {post.data.image && <figure><img src={post.data.image} alt={post.data.imageAlt ?? post.data.imageCaption ?? post.data.title} width={post.data.imageWidth} height={post.data.imageHeight} loading="eager" /><figcaption>{post.data.imageCaption}{post.data.imageCredit ? ` Â· Image: ${post.data.imageCredit}` : ''}{post.data.imageDate ? ` Â· Image date: ${fmtDate(imgDate)}` : ''}</figcaption></figure>}
     <div class="body"><Content /></div>
-    {credits.length > 0 && (
-      <div class="sources">
-        <strong>Reported with information from:</strong>
-        {credits.map((c, i) => <span> <a href={c.url} rel="noopener nofollow" target="_blank">{c.name}</a>{i < credits.length - 1 ? ',' : ''}</span>)}
-        {post.data.license && <p>Licence: {post.data.license}</p>}
-      </div>
-    )}
+    {post.data.correction && <aside class="sources"><strong>Correction/update:</strong> {post.data.correction}</aside>}
+    {credits.length > 0 && <div class="sources"><strong>Sources and further reading:</strong><ul>{credits.map((c) => <li><a href={c.url} rel="noopener noreferrer nofollow" target="_blank">{c.name}</a></li>)}</ul>{post.data.license && <p>Licence: {post.data.license}</p>}</div>}
   </article>
-  {related.length > 0 && (
-    <>
-      <h2 class="section">More in {post.data.category}</h2>
-      <div class="grid">{related.map((p) => <PostCard post={p} showSummary={false} />)}</div>
-    </>
-  )}
+  {related.length > 0 && <><h2 class="section">More in {post.data.category}</h2><div class="grid">{related.map((p) => <PostCard post={p} showSummary={false} />)}</div></>}
 </Base>
-
-<style>
-  .figure { margin: 1rem 0 1.5rem; }
-  .figure img { width: 100%; height: auto; border-radius: 6px; display: block; }
-  .figure figcaption { font-size: .85rem; color: var(--muted); margin-top: .4rem; line-height: 1.4; }
-  .figure .img-date { display: block; font-size: .8rem; margin-top: .15rem; }
-</style>

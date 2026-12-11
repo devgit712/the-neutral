@@ -1,47 +1,113 @@
----
+﻿---
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import { getPosts, slugCategory, fmtDate } from '../lib/posts';
 import { SITE_NAME, CATEGORIES } from '../config';
 
 const posts = await getPosts();
-const lead = posts[0];
-const side = posts.slice(1, 5);
-const latest = posts.slice(5, 17);
-const sections = CATEGORIES.map((name) => ({
-  name,
-  items: posts.filter((p) => p.data.category === name).slice(0, 4),
-})).filter((s) => s.items.length > 0);
+
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const remaining = posts.filter((p) => p.id !== lead?.id);
+const side = remaining.slice(0, 4);
+const latest = remaining.slice(4, 16);
+
+const sections = CATEGORIES
+  .map((name) => ({
+    name,
+    items: posts
+      .filter((p) => p.data.category.toLowerCase() === name.toLowerCase())
+      .slice(0, 4)
+  }))
+  .filter((s) => s.items.length > 0);
 ---
+
 <Base title={SITE_NAME}>
-  {!lead && <p>No stories published yet.</p>}
-  {lead && (
-    <section class="hero">
-      <article class="lead">
-        {lead.data.image && <a href={`/posts/${lead.id}/`}><img src={lead.data.image} alt="" /></a>}
-        <p class="kicker">
-          {lead.data.breaking && <span class="tag-breaking">Breaking</span>}
-          <span>{lead.data.category}</span>
-        </p>
-        <h2><a href={`/posts/${lead.id}/`}>{lead.data.title}</a></h2>
-        <p class="summary">{lead.data.description}</p>
-        <p class="meta">{fmtDate(lead.data.date)} · {lead.data.author}</p>
-      </article>
-      <div>{side.map((p) => <PostCard post={p} showSummary={false} />)}</div>
-    </section>
-  )}
 
-  {latest.length > 0 && (
+  {posts.length === 0 ? (
+    <p>No stories have been published yet.</p>
+  ) : (
     <>
-      <h2 class="section">Latest news</h2>
-      <div class="grid">{latest.map((p) => <PostCard post={p} />)}</div>
+      {lead && (
+        <section class="hero">
+
+          <div>
+            {lead.data.image && (
+              <a href={`/posts/${lead.id}/`}>
+                <img
+                  src={lead.data.image}
+                  alt={lead.data.imageAlt ?? lead.data.title}
+                  fetchpriority="high"
+                />
+              </a>
+            )}
+
+            <article>
+              <p class="kicker">
+                {lead.data.breaking && (
+                  <span class="tag-breaking">Breaking</span>
+                )}
+                <span>{lead.data.category}</span>
+              </p>
+
+              <h2>
+                <a href={`/posts/${lead.id}/`}>
+                  {lead.data.title}
+                </a>
+              </h2>
+
+              {lead.data.description && (
+                <p class="summary">{lead.data.description}</p>
+              )}
+
+              <p class="meta">
+                {fmtDate(lead.data.date)} · {lead.data.author}
+              </p>
+            </article>
+          </div>
+
+          {side.length > 0 && (
+            <div>
+              {side.map((p) => (
+                <PostCard post={p} showSummary={false} />
+              ))}
+            </div>
+          )}
+
+        </section>
+      )}
+
+      {latest.length > 0 && (
+        <>
+          <h2 class="section">Latest News</h2>
+
+          <div class="grid">
+            {latest.map((p) => (
+              <PostCard post={p} />
+            ))}
+          </div>
+
+          <p>
+            <a href="/latest/">View all latest stories →</a>
+          </p>
+        </>
+      )}
+
+      {sections.map((s) => (
+        <section>
+          <h2 class="section">
+            <a href={`/category/${slugCategory(s.name)}/`}>
+              {s.name}
+            </a>
+          </h2>
+
+          <div class="grid">
+            {s.items.map((p) => (
+              <PostCard post={p} showSummary={false} />
+            ))}
+          </div>
+        </section>
+      ))}
     </>
   )}
 
-  {sections.map((s) => (
-    <>
-      <h2 class="section"><a href={`/category/${slugCategory(s.name)}/`}>{s.name}</a></h2>
-      <div class="grid">{s.items.map((p) => <PostCard post={p} showSummary={false} />)}</div>
-    </>
-  ))}
 </Base>

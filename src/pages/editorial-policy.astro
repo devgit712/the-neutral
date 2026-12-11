@@ -1,9 +1,107 @@
----
+﻿---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Editorial policy" description="How we source, write and correct our stories.">
-  <h1>Editorial policy</h1>
-  <p>EDIT ME. Explain how you work. For example: we write our own reports from facts confirmed by several independent outlets, we credit and link every source, we label opinion clearly, and we correct errors promptly.</p>
-  <h2>Corrections</h2>
-  <p>EDIT ME. Say how readers can report an error (your email address) and how you publish corrections.</p>
+
+<Base
+  title="Editorial Policy"
+  description="The Neutral's editorial standards covering accuracy, fact-checking, sourcing, AI assistance and corrections."
+>
+  <article class="info-page">
+    <h1>Editorial Policy</h1>
+
+    <p class="intro">
+      The Neutral is committed to responsible journalism, accuracy,
+      transparency and editorial accountability.
+    </p>
+
+    <h2>1. Accuracy and Fact-Checking</h2>
+    <p>
+      We make reasonable efforts to verify information before publication.
+      Important claims should be checked against reliable sources,
+      including official statements, institutional publications,
+      recognised news organisations and primary documents.
+      Unverified claims must not be presented as established facts.
+    </p>
+
+    <h2>2. Source Attribution</h2>
+    <p>
+      Articles based on external reporting, research or published
+      information should identify and link to their original sources
+      where appropriate. Attribution allows readers to examine the
+      underlying information and understand its origins.
+    </p>
+
+    <h2>3. Originality</h2>
+    <p>
+      The Neutral aims to publish original editorial content that
+      provides meaningful information, context and analysis.
+      Superficial rewriting of existing articles is not sufficient
+      to constitute original journalism.
+    </p>
+
+    <h2>4. Artificial Intelligence</h2>
+    <p>
+      Artificial intelligence tools may assist with research
+      organisation, drafting and editing. AI-generated material
+      is not automatically considered accurate or suitable for
+      publication.
+    </p>
+    <p>
+      AI-assisted articles must undergo human editorial review
+      before publication. Responsibility for final published
+      content rests with the publication.
+    </p>
+
+    <h2>5. Editorial Review</h2>
+    <p>Articles must be reviewed before publication. Reviews should consider:</p>
+    <ul>
+      <li>Factual accuracy and source reliability.</li>
+      <li>Originality, context and completeness.</li>
+      <li>Headline accuracy.</li>
+      <li>Potentially misleading statements.</li>
+      <li>Compliance with this editorial policy.</li>
+    </ul>
+
+    <h2>6. Corrections and Updates</h2>
+    <p>
+      If an article contains an error, we will review the matter
+      and make appropriate corrections. Significant corrections
+      should be clearly identified so readers can understand
+      what was changed.
+    </p>
+
+    <h2>7. News and Opinion</h2>
+    <p>
+      News reporting and opinion content should be distinguishable.
+      Opinion articles represent arguments or interpretations and
+      should not be presented as established factual reporting.
+    </p>
+
+    <h2>8. Conflicts of Interest</h2>
+    <p>
+      Content should not be influenced by undisclosed financial,
+      personal or commercial interests. Potential conflicts should
+      be disclosed and appropriately managed.
+    </p>
+
+    <h2>9. Reader Feedback</h2>
+    <p>
+      Readers are encouraged to report factual errors, raise
+      concerns about published material and request clarification.
+    </p>
+
+    <p>
+      Editorial enquiries and correction requests:
+      <a href="mailto:davidodenniyi@gmail.com">davidodenniyi@gmail.com</a>.
+    </p>
+  </article>
 </Base>
+
+<style>
+  .info-page { max-width:800px; margin:0 auto; padding:1rem 0 3rem; }
+  .info-page h1 { font-size:2.5rem; margin-bottom:1rem; }
+  .info-page h2 { margin-top:2rem; font-size:1.4rem; }
+  .info-page p, .info-page li { font-size:1.05rem; line-height:1.85; }
+  .info-page .intro { font-size:1.2rem; color:#56616d; }
+  .info-page a { color:#174f83; text-decoration:underline; }
+</style>

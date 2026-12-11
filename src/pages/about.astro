@@ -1,7 +1,66 @@
----
+﻿---
 import Base from '../layouts/Base.astro';
+import { SITE_NAME } from '../config';
 ---
-<Base title="About" description="About this news site.">
-  <h1>About us</h1>
-  <p>EDIT ME: who runs this site, what topics you cover, and how you choose, summarise and credit your sources.</p>
+
+<Base
+  title="About The Neutral"
+  description="Learn about The Neutral, our mission, coverage and commitment to responsible journalism."
+>
+  <article class="info-page">
+    <h1>About The Neutral</h1>
+
+    <p class="intro">
+      The Neutral is an independent digital news publication committed
+      to providing informative, relevant and accessible journalism
+      covering developments around the world.
+    </p>
+
+    <h2>Our Coverage</h2>
+    <p>
+      Our coverage spans international affairs, African news, politics,
+      business, technology, science, health, sports and entertainment.
+      We aim to help readers understand the events and decisions
+      shaping societies around the world.
+    </p>
+
+    <h2>Our Mission</h2>
+    <p>
+      Our mission is to provide accurate, balanced and informative
+      reporting that prioritises facts, context and public interest.
+      We believe journalism should inform rather than mislead.
+    </p>
+
+    <h2>Our Editorial Approach</h2>
+    <p>Our editorial approach emphasises:</p>
+    <ul>
+      <li>Accuracy and factual verification.</li>
+      <li>Responsible reporting and source attribution.</li>
+      <li>Balanced presentation of significant developments.</li>
+      <li>Clear separation between news and opinion.</li>
+      <li>Corrections when published information is found to be inaccurate.</li>
+    </ul>
+
+    <h2>Independence and Accountability</h2>
+    <p>
+      The Neutral aims to maintain editorial independence and
+      transparency. We welcome feedback, corrections and suggestions
+      from readers.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      For editorial enquiries and corrections, contact
+      <a href="mailto:davidodenniyi@gmail.com">davidodenniyi@gmail.com</a>.
+    </p>
+  </article>
 </Base>
+
+<style>
+  .info-page { max-width:800px; margin:0 auto; padding:1rem 0 3rem; }
+  .info-page h1 { font-size:2.5rem; margin-bottom:1rem; }
+  .info-page h2 { margin-top:2rem; font-size:1.4rem; }
+  .info-page p, .info-page li { font-size:1.05rem; line-height:1.85; }
+  .info-page .intro { font-size:1.2rem; color:#56616d; }
+  .info-page a { color:#174f83; text-decoration:underline; }
+</style>

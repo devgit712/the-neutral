@@ -1,15 +1,23 @@
 {
-  "name": "my-news",
+  "name": "the-neutral",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "deploy:cloudflare": "npm run build && npx wrangler@latest deploy",
+    "preview:cloudflare": "npm run build && npx wrangler@latest dev"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.0",
-    "astro": "^5.0.0"
+    "astro": "7.4.14"
+  },
+  "engines": {
+    "node": ">=22.22.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   }
 }

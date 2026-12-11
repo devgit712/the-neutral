@@ -1,54 +1,56 @@
-name: Fetch news
+name: Fetch news for editorial review
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # every 30 minutes
-  workflow_dispatch:          # lets you run it manually
+    - cron: "17 * * * *" # hourly; GitHub may delay scheduled jobs during busy periods
+  workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: news-ingestion
+  cancel-in-progress: false
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    env:
-      TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - run: pip install feedparser
-
+      - run: pip install -r requirements.txt
       - id: fetch
         run: python scripts/fetch_news.py
-
+      - name: Set up Node
+        if: steps.fetch.outputs.count != '0'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.1'
+          cache: npm
+      - name: Install dependencies
+        if: steps.fetch.outputs.count != '0'
+        run: npm ci
+      - name: Validate site build
+        if: steps.fetch.outputs.count != '0'
+        run: npm run build
       - id: pr
         if: steps.fetch.outputs.count != '0'
         uses: peter-evans/create-pull-request@v7
         with:
           branch: news/incoming
-          title: "Review: ${{ steps.fetch.outputs.count }} new stories"
-          commit-message: "Add ${{ steps.fetch.outputs.count }} new stories"
+          title: "Editorial review: ${{ steps.fetch.outputs.count }} new story briefs"
+          commit-message: "Add story briefs for editorial review"
           body: |
-            Open each file, finish or edit it, then merge to publish.
-            Story briefs are hidden until you write the article and change `draft: true` to `draft: false`.
+            ## Editorial approval required
+
+            These are research briefs, not publishable articles. Nothing is published by this workflow.
+
+            For each story: verify the original sources, write an original article, complete the description and image credits, and retain accurate source links. Keep `draft: true` until the editor has approved the final article. Change it to `draft: false` only as part of the explicit editorial approval process.
 
             ${{ steps.fetch.outputs.body }}
           add-paths: |
             src/content/posts/**
             data/seen.json
-
-      # Optional Telegram alert. Add secrets TELEGRAM_TOKEN and TELEGRAM_CHAT_ID.
-      - name: Telegram notify
-        if: steps.pr.outputs.pull-request-url != '' && env.TG_TOKEN != ''
-        env:
-          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
-        run: |
-          curl -s "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
-            -d chat_id="${TG_CHAT}" \
-            -d text="New stories to review: ${PR_URL}"

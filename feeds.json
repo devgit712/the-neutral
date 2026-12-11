@@ -3,21 +3,84 @@
     "max_age_hours": 18,
     "min_sources": 2,
     "breaking_sources": 3,
-    "max_briefs": 8,
-    "max_fulltext_per_feed": 3
+    "max_briefs": 8
   },
   "news_feeds": [
-    { "name": "BBC News", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "category": "World" },
-    { "name": "BBC News", "url": "https://feeds.bbci.co.uk/news/business/rss.xml", "category": "Business" },
-    { "name": "BBC News", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml", "category": "Technology" },
-    { "name": "BBC News", "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", "category": "Science" },
-    { "name": "BBC News", "url": "https://feeds.bbci.co.uk/news/health/rss.xml", "category": "Health" },
-    { "name": "BBC Sport", "url": "https://feeds.bbci.co.uk/sport/rss.xml", "category": "Sports" },
-    { "name": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml", "category": "World" },
-    { "name": "The Guardian", "url": "https://www.theguardian.com/world/rss", "category": "World" },
-    { "name": "NPR", "url": "https://feeds.npr.org/1001/rss.xml", "category": "World" },
-    { "name": "DW", "url": "https://rss.dw.com/rdf/rss-en-all", "category": "World" },
-    { "name": "France 24", "url": "https://www.france24.com/en/rss", "category": "World" }
+    {
+      "name": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "category": "World"
+    },
+    {
+      "name": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+      "category": "Business"
+    },
+    {
+      "name": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "category": "Technology"
+    },
+    {
+      "name": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+      "category": "Science"
+    },
+    {
+      "name": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/health/rss.xml",
+      "category": "Health"
+    },
+    {
+      "name": "BBC Sport",
+      "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+      "category": "Sports"
+    },
+    {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "category": "World"
+    },
+    {
+      "name": "The Guardian",
+      "url": "https://www.theguardian.com/world/rss",
+      "category": "World"
+    },
+    {
+      "name": "NPR",
+      "url": "https://feeds.npr.org/1001/rss.xml",
+      "category": "World"
+    },
+    {
+      "name": "DW",
+      "url": "https://rss.dw.com/rdf/rss-en-all",
+      "category": "World"
+    },
+    {
+      "name": "France 24",
+      "url": "https://www.france24.com/en/rss",
+      "category": "World"
+    },
+    {
+      "name": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/world/africa/rss.xml",
+      "category": "Africa"
+    },
+    {
+      "name": "The Guardian",
+      "url": "https://www.theguardian.com/world/africa/rss",
+      "category": "Africa"
+    },
+    {
+      "name": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/politics/rss.xml",
+      "category": "Politics"
+    },
+    {
+      "name": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
+      "category": "Entertainment"
+    }
   ],
   "fulltext_feeds": [
     {

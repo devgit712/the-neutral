@@ -1,12 +1,18 @@
 ---
-import { SITE_NAME, SITE_TAGLINE, CATEGORIES, GOOGLE_VERIFICATION } from '../config';
+import { SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, GOOGLE_VERIFICATION } from '../config';
 import { getPosts, slugCategory } from '../lib/posts';
-
-const { title, description = SITE_TAGLINE, image, type = 'website' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const fullTitle = title === SITE_NAME ? `${SITE_NAME} - ${SITE_TAGLINE}` : `${title} | ${SITE_NAME}`;
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  image,
+  type = 'website',
+  canonicalUrl,
+  robots = 'index, follow'
+} = Astro.props;
+const canonical = canonicalUrl ?? new URL(Astro.url.pathname, SITE_URL).href;
+const fullTitle = title === SITE_NAME ? `${SITE_NAME} | ${SITE_TAGLINE}` : `${title} | ${SITE_NAME}`;
 const posts = await getPosts();
-const cutoff = Date.now() - 48 * 3600 * 1000; // breaking banner shows stories from the last 48 hours
+const cutoff = Date.now() - 48 * 3600 * 1000;
 const breaking = posts.filter((p) => p.data.breaking && p.data.date.valueOf() > cutoff).slice(0, 4);
 const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 ---
@@ -15,86 +21,114 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14243a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} RSS`} href="/rss.xml" />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:title" content={title} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={image} />}
+    {image && <meta property="og:image" content={image.startsWith('http') ? image : new URL(image, SITE_URL).href} />}
+    {image && <meta name="twitter:image" content={image.startsWith('http') ? image : new URL(image, SITE_URL).href} />}
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
     {GOOGLE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_VERIFICATION} />}
     <slot name="head" />
   </head>
   <body>
-    <div class="topbar"><div class="wrap">{today}</div></div>
+    <div class="topbar"><div class="wrap topbar-row"><span>{today}</span><a href="/rss.xml">RSS feed</a></div></div>
     <header class="site-header">
       <div class="wrap header-row">
-        <a class="brand" href="/">{SITE_NAME}</a>
+        <a class="brand" href="/" aria-label={`${SITE_NAME} home`}>THE <span>NEUTRAL</span></a>
         <form action="/search/" method="get" class="search-form" role="search">
-          <input type="search" name="q" placeholder="Search news" aria-label="Search news" />
+          <label class="sr-only" for="site-search">Search news</label>
+          <input id="site-search" type="search" name="q" placeholder="Search news…" aria-label="Search news" />
+          <button type="submit">Search</button>
         </form>
       </div>
-      <nav class="wrap nav">
+      <nav class="wrap nav" aria-label="Main navigation">
         <a href="/">Home</a>
         {CATEGORIES.map((c) => <a href={`/category/${slugCategory(c)}/`}>{c}</a>)}
       </nav>
     </header>
     {breaking.length > 0 && (
-      <div class="breaking-bar">
-        <div class="wrap">
-          <strong>BREAKING</strong>
-          {breaking.map((p) => <a href={`/posts/${p.id}/`}>{p.data.title}</a>)}
-        </div>
-      </div>
+      <div class="breaking-bar" aria-label="Breaking news"><div class="wrap breaking-inner">
+        <strong>BREAKING</strong>
+        {breaking.map((p) => <a href={`/posts/${p.id}/`}>{p.data.title}</a>)}
+      </div></div>
     )}
     <main class="wrap"><slot /></main>
     <footer class="site-footer">
-      <div class="wrap">
-        <p>
-          <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/editorial-policy/">Editorial policy</a> ·
-          <a href="/privacy/">Privacy</a> · <a href="/rss.xml">RSS</a>
-        </p>
-        <p>&copy; {new Date().getFullYear()} {SITE_NAME}. Stories link to and credit their original sources.</p>
+      <div class="wrap footer-grid">
+        <div><a class="footer-brand" href="/">THE NEUTRAL</a><p>{SITE_TAGLINE}</p></div>
+        <div><strong>Explore</strong><p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/editorial-policy/">Editorial policy</a></p></div>
+        <div><strong>Information</strong><p><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/rss.xml">RSS</a></p></div>
       </div>
+      <div class="wrap copyright">&copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</div>
     </footer>
   </body>
 </html>
 
 <style is:global>
-  :root { color-scheme: light dark; --bg:#fff; --fg:#161616; --muted:#666; --line:#ddd; --accent:#bb1919; --link:#0a58ca; --card:#f6f6f6; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#121212; --fg:#eee; --muted:#aaa; --line:#333; --accent:#ff4b4b; --link:#6ea8fe; --card:#1c1c1c; } }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
-  a { color:inherit; text-decoration:none; } a:hover { text-decoration:underline; }
-  .wrap { max-width:1100px; margin:0 auto; padding:0 1rem; }
-  .topbar { background:var(--card); font-size:.8rem; color:var(--muted); padding:.3rem 0; border-bottom:1px solid var(--line); }
-  .header-row { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-top:.8rem; padding-bottom:.4rem; flex-wrap:wrap; }
-  .brand { font-size:2rem; font-weight:800; letter-spacing:-.5px; color:var(--accent); }
-  .search-form input { padding:.45rem .7rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); min-width:12rem; }
-  .nav { display:flex; gap:1rem; overflow-x:auto; white-space:nowrap; padding-top:.4rem; padding-bottom:.6rem; border-bottom:3px solid var(--accent); font-weight:600; }
-  .breaking-bar { background:var(--accent); color:#fff; padding:.45rem 0; font-size:.95rem; }
-  .breaking-bar .wrap { display:flex; gap:1rem; overflow-x:auto; white-space:nowrap; }
+  :root { color-scheme: light; --bg:#fff; --fg:#17202b; --muted:#66717e; --line:#e2e7ec; --accent:#c52632; --navy:#14243a; --card:#f4f6f8; --link:#174f83; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--fg); line-height:1.65; }
+  a { color:inherit; text-decoration:none; } a:hover { color:var(--accent); text-decoration:underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline:3px solid #e5a000; outline-offset:2px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 1.15rem; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  .topbar { background:var(--navy); color:#dce5ee; font-size:.78rem; padding:.35rem 0; }
+  .topbar-row { display:flex; justify-content:space-between; }
+  .header-row { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-top:1rem; padding-bottom:.8rem; flex-wrap:wrap; }
+  .brand { font-size:2rem; font-weight:900; letter-spacing:-1.3px; color:var(--navy); line-height:1.1; }
+  .brand span { color:var(--accent); }
+  .search-form { display:flex; gap:.4rem; }
+  .search-form input { padding:.65rem .8rem; border:1px solid #cbd3dc; border-radius:4px; background:#fff; color:#17202b; min-width:14rem; }
+  .search-form button { border:0; border-radius:4px; background:var(--navy); color:white; padding:.6rem .9rem; font-weight:700; cursor:pointer; }
+  .nav { display:flex; gap:1.15rem; overflow-x:auto; white-space:nowrap; padding-top:.65rem; padding-bottom:.7rem; border-top:1px solid var(--line); border-bottom:3px solid var(--accent); font-weight:700; font-size:.9rem; }
+  .breaking-bar { background:var(--accent); color:#fff; padding:.5rem 0; font-size:.88rem; }
+  .breaking-inner { display:flex; gap:1rem; align-items:center; overflow-x:auto; white-space:nowrap; }
   .breaking-bar a { color:#fff; }
-  main { padding-top:1.2rem; padding-bottom:2rem; min-height:60vh; }
-  h1 { line-height:1.2; } h2.section { border-top:3px solid var(--accent); padding-top:.5rem; margin-top:2rem; font-size:1.3rem; }
-  .grid { display:grid; gap:1.2rem; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
-  .hero { display:grid; gap:1.5rem; grid-template-columns:2fr 1fr; }
-  @media (max-width:760px) { .hero { grid-template-columns:1fr; } }
-  .lead h2 { font-size:2rem; line-height:1.2; margin:.3rem 0; }
-  .card img, .lead img { width:100%; height:auto; border-radius:6px; }
-  .card h3 { margin:.2rem 0; font-size:1.1rem; line-height:1.3; }
-  .kicker { margin:0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; }
-  .tag-breaking { background:var(--accent); color:#fff; padding:.05rem .4rem; border-radius:3px; margin-right:.4rem; }
-  .summary { color:var(--muted); margin:.2rem 0; } .meta { color:var(--muted); font-size:.8rem; margin:.2rem 0; }
-  .article { max-width:720px; margin:0 auto; } .article .body { font-size:1.1rem; } .article .body img { max-width:100%; height:auto; }
-  .article h1 { font-size:2.1rem; }
-  .sources { border-top:1px solid var(--line); margin-top:2rem; padding-top:1rem; font-size:.95rem; }
-  .sources a, .article .body a { color:var(--link); text-decoration:underline; }
-  .site-footer { border-top:1px solid var(--line); background:var(--card); padding:1.5rem 0; font-size:.9rem; color:var(--muted); }
-  .results { list-style:none; padding:0; } .results li { padding:.7rem 0; border-bottom:1px solid var(--line); }
-  #q { width:100%; padding:.7rem; font-size:1.1rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+  main { padding-top:1.5rem; padding-bottom:3rem; min-height:60vh; }
+  h1,h2,h3 { line-height:1.2; letter-spacing:-.02em; }
+  h1 { font-size:clamp(1.8rem,4vw,2.7rem); }
+  h2.section { border-top:3px solid var(--navy); padding-top:.65rem; margin-top:2.5rem; font-size:1.35rem; }
+  .grid { display:grid; gap:1.35rem; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); }
+  .hero { display:grid; gap:1.5rem; grid-template-columns:minmax(0,2fr) minmax(260px,1fr); }
+  @media (max-width:760px) { .hero { grid-template-columns:1fr; } .brand { font-size:1.65rem; } .search-form { width:100%; } .search-form input { min-width:0; flex:1; } }
+  .lead h2 { font-size:clamp(1.7rem,3.5vw,2.45rem); margin:.35rem 0; }
+  .lead img { width:100%; max-height:440px; object-fit:cover; border-radius:5px; }
+  .card { min-width:0; }
+  .card img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:5px; background:var(--card); }
+  .card h3 { margin:.25rem 0; font-size:1.12rem; }
+  .kicker { margin:0; font-size:.74rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:800; }
+  .tag-breaking { background:var(--accent); color:#fff; padding:.08rem .4rem; border-radius:2px; margin-right:.4rem; }
+  .summary { color:#56616d; margin:.35rem 0; }
+  .meta { color:var(--muted); font-size:.79rem; margin:.35rem 0; }
+  .article { max-width:780px; margin:0 auto; }
+  .article h1 { font-size:clamp(2rem,5vw,3rem); margin:.55rem 0; }
+  .article .body { font-size:1.1rem; line-height:1.85; overflow-wrap:anywhere; }
+  .article .body img { max-width:100%; height:auto; }
+  .article .body a { color:var(--link); text-decoration:underline; }
+  .article figure { margin:1rem 0 1.5rem; }
+  .article figure img { width:100%; height:auto; border-radius:5px; display:block; }
+  .article figcaption { font-size:.83rem; color:var(--muted); margin-top:.4rem; }
+  .sources { border-top:1px solid var(--line); margin-top:2rem; padding-top:1rem; font-size:.92rem; }
+  .sources a { color:var(--link); text-decoration:underline; }
+  .site-footer { border-top:1px solid var(--line); background:var(--navy); color:#dce5ee; padding:2rem 0 1rem; font-size:.88rem; }
+  .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:2rem; }
+  .footer-brand { color:#fff; font-size:1.3rem; font-weight:900; }
+  .copyright { border-top:1px solid #405067; margin-top:1.5rem; padding-top:1rem; color:#b8c5d2; }
+  @media(max-width:650px) { .footer-grid { grid-template-columns:1fr; gap:.8rem; } }
+  .results { list-style:none; padding:0; } .results li { padding:.8rem 0; border-bottom:1px solid var(--line); }
+  #q { width:100%; padding:.75rem; font-size:1rem; border:1px solid #cbd3dc; border-radius:4px; }
 </style>

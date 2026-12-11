@@ -7,15 +7,18 @@ const index = posts.map((p) => ({
   t: p.data.title,
   d: p.data.description,
   c: p.data.category,
+  a: p.data.author,
+  k: p.data.keywords.join(' '),
   u: `/posts/${p.id}/`,
   date: fmtDate(p.data.date),
 }));
 const json = JSON.stringify(index).replace(/</g, '\\u003c');
 ---
-<Base title="Search" description="Search all stories.">
+<Base title="Search" description="Search all stories." robots="noindex, follow">
   <h1>Search</h1>
-  <input id="q" type="search" placeholder="Type to search stories..." autocomplete="off" />
-  <ul id="results" class="results"></ul>
+  <label for="q">Search published stories</label>
+  <input id="q" type="search" placeholder="Type to search stories..." autocomplete="off" aria-label="Search published stories" />
+  <ul id="results" class="results" aria-live="polite"></ul>
   <script type="application/json" id="idx" set:html={json} />
   <script is:inline>
     var data = JSON.parse(document.getElementById('idx').textContent);
@@ -25,7 +28,7 @@ const json = JSON.stringify(index).replace(/</g, '\\u003c');
       var term = q.value.trim().toLowerCase();
       out.innerHTML = '';
       if (!term) return;
-      var hits = data.filter(function (p) { return (p.t + ' ' + p.d + ' ' + p.c).toLowerCase().indexOf(term) !== -1; });
+      var hits = data.filter(function (p) { return (p.t + ' ' + p.d + ' ' + p.c + ' ' + p.a + ' ' + p.k).toLowerCase().indexOf(term) !== -1; });
       if (hits.length === 0) { var li = document.createElement('li'); li.textContent = 'No stories found.'; out.appendChild(li); return; }
       hits.forEach(function (p) {
         var li = document.createElement('li');

@@ -4,11 +4,11 @@
 2. A story covered by several outlets is a "story brief" (marked BREAKING when
    covered by `breaking_sources` or more outlets). The brief lists the sources and
    facts; YOU write the article in your own words, set `draft: false` and merge.
-3. Feeds listed under "fulltext_feeds" are openly licensed (e.g. Creative Commons).
-   Their full text is imported with the required credit so you can edit it.
+3. The collector creates short internal research briefs only. It never republishes
+   full feed articles or publishes a story automatically.
 
-Nothing goes live until you merge the pull request, and briefs stay hidden
-(`draft: true`) until you finish them.
+Every generated item stays hidden (`draft: true`) until an editor verifies,
+rewrites and approves it.
 """
 import hashlib
 import html
@@ -30,7 +30,6 @@ MAX_AGE = timedelta(hours=S.get("max_age_hours", 18))
 MIN_SOURCES = S.get("min_sources", 2)
 BREAKING_SOURCES = S.get("breaking_sources", 3)
 MAX_BRIEFS = S.get("max_briefs", 8)
-MAX_FULLTEXT = S.get("max_fulltext_per_feed", 3)
 
 STOP = set(
     "the a an and or of to in on for with at by from as is are was were be been it its this that "
@@ -50,8 +49,11 @@ def tokens(title):
 
 
 def same_story(a, b):
+    denominator = min(len(a), len(b))
+    if denominator == 0:
+        return False
     inter = len(a & b)
-    return inter >= 3 and inter / min(len(a), len(b)) >= 0.5
+    return inter >= 3 and inter / denominator >= 0.5
 
 
 def entry_time(entry):
@@ -161,14 +163,8 @@ def write_brief(group, now):
     return f"- {'[BREAKING] ' if breaking else ''}{first['title']} ({n} outlets)"
 
 
-def clean_html(raw):
-    raw = re.sub(r"(?is)<(script|style|iframe|form|object|embed)[^>]*>.*?</\1>", "", raw)
-    raw = re.sub(r"(?is)<(script|style|iframe|form|object|embed)[^>]*/?>", "", raw)
-    raw = re.sub(r'(?i)\son\w+="[^"]*"', "", raw)
-    return raw.strip()
-
-
 def collect_fulltext(seen, now):
+    """Convert licensed-feed entries into short editorial briefs, never full-text reposts."""
     notes = []
     for feed in CONFIG.get("fulltext_feeds", []):
         try:
@@ -176,48 +172,38 @@ def collect_fulltext(seen, now):
         except Exception as exc:
             print("feed failed:", feed["url"], exc)
             continue
-        made = 0
-        for e in parsed.entries:
-            if made >= MAX_FULLTEXT:
-                break
-            link = e.get("link", "")
-            title = clean(e.get("title", ""))
+        for entry in parsed.entries[:3]:
+            link = entry.get("link", "")
+            title = clean(entry.get("title", ""))
             uid = uid_of(link) if link else ""
             if not link or not title or uid in seen:
                 continue
-            content = ""
-            if e.get("content"):
-                content = e["content"][0].get("value", "")
-            content = clean_html(content or e.get("summary", ""))
-            if len(clean(content)) < 500:  # only genuine full articles
-                continue
-            when = entry_time(e)
-            author = e.get("author") or feed["name"]
-            credit = (
-                f"*This story by {author} originally appeared on [{feed['name']}]({link}) "
-                f"on {when:%B %d, %Y}, and is republished under the "
-                f"[{feed['license']}]({feed['license_url']}) licence.*\n\n"
-            )
-            desc = clean(content)[:160].rsplit(" ", 1)[0]
+            summary = clean(entry.get("summary", ""))[:300]
+            when = entry_time(entry)
             path = POSTS / f"{now:%Y-%m-%d}-{slugify(title)}-{uid[:6]}.md"
             front = (
                 "---\n"
                 f"title: {q(title)}\n"
                 f"date: {when:%Y-%m-%dT%H:%M:%SZ}\n"
-                f"description: {q(desc)}\n"
+                f"description: {q(summary[:160])}\n"
                 f"category: {q(feed.get('category', 'World'))}\n"
-                f"author: {q(author)}\n"
+                'author: "The Neutral Editorial Team"\n'
                 "breaking: false\n"
-                "draft: false\n"
+                "draft: true\n"
                 f"source: {q(feed['name'])}\n"
                 f"sourceUrl: {q(link)}\n"
-                f"license: {q(feed['license'])}\n"
+                f"license: {q(feed.get('license', 'See original publisher terms'))}\n"
                 "---\n\n"
             )
-            path.write_text(front + credit + content + "\n", encoding="utf-8")
+            body = (
+                "<!-- INTERNAL EDITORIAL BRIEF. Verify the original report and any licence terms. -->\n\n"
+                f"{summary}\n\n"
+                f"Original report: [{feed['name']}]({link})\n\n"
+                "Write an original, independently verified article here. Do not copy the source text.\n"
+            )
+            path.write_text(front + body, encoding="utf-8")
             seen.add(uid)
-            made += 1
-            notes.append(f"- [FULL TEXT, {feed['license']}] {title} ({feed['name']})")
+            notes.append(f"- [EDITORIAL REVIEW REQUIRED] {title} ({feed['name']})")
     return notes
 
 

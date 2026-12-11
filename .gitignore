@@ -4,3 +4,11 @@ dist/
 .env
 
 _backup/
+__pycache__/
+*.pyc
+
+# Local development backups
+local-changes.patch
+*.backup
+*.astro7-backup
+the-neutral-local-changes.patch
