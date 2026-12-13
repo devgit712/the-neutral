@@ -1,8 +1,30 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "the-neutral",
-  "compatibility_date": "2026-12-11",
-  "assets": {
-    "directory": "./dist"
-  }
+    "$schema":  "node_modules/wrangler/config-schema.json",
+    "name":  "the-neutral",
+    "main":  "@astrojs/cloudflare/entrypoints/server",
+    "compatibility_date":  "2026-12-11",
+    "compatibility_flags":  [
+                                "nodejs_compat",
+                                "global_fetch_strictly_public"
+                            ],
+    "assets":  {
+                   "binding":  "ASSETS",
+                   "directory":  "./dist"
+               },
+    "kv_namespaces":  [
+                          {
+                              "binding":  "the_neutral_editorial",
+                              "database_name":  "the-neutral-editorial",
+                              "database_id":  "f3251c1b-0602-400b-954d-adf98d5777a9",
+                              "remote":  true
+                          }
+                      ],
+    "triggers":  {
+                     "crons":  [
+                                   "*/5 * * * *"
+                               ]
+                 },
+    "previews":  {
+
+                 }
 }
