@@ -1,8 +1,8 @@
-﻿name: Fetch news for editorial review
+name: Fetch news for editorial review
 
 on:
   schedule:
-    - cron: "*/10 * * * *" # hourly; GitHub may delay scheduled jobs during busy periods
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,27 +16,41 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - id: fetch
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch news
+        id: fetch
         run: python scripts/fetch_news.py
+
+      - name: Run automated editorial review
+        if: steps.fetch.outputs.count != '0'
+        run: python scripts/editorial_review.py
+
       - name: Set up Node
         if: steps.fetch.outputs.count != '0'
         uses: actions/setup-node@v4
         with:
           node-version: '22.22.1'
           cache: npm
+
       - name: Install dependencies
         if: steps.fetch.outputs.count != '0'
         run: npm ci
+
       - name: Validate site build
         if: steps.fetch.outputs.count != '0'
         run: npm run build
-      - id: pr
+
+      - name: Create editorial review pull request
         if: steps.fetch.outputs.count != '0'
         uses: peter-evans/create-pull-request@v7
         with:
@@ -46,11 +60,36 @@ jobs:
           body: |
             ## Editorial approval required
 
-            These are research briefs, not publishable articles. Nothing is published by this workflow.
+            These are research briefs, not publishable articles.
 
-            For each story: verify the original sources, write an original article, complete the description and image credits, and retain accurate source links. Keep `draft: true` until the editor has approved the final article. Change it to `draft: false` only as part of the explicit editorial approval process.
+            The automated editorial review report is included in:
+            data/editorial-review.md
+
+            Review classifications:
+
+            - PASS: Structural checks passed.
+            - FLAG: Requires additional editorial attention.
+            - REJECT: Contains blocking structural problems.
+
+            IMPORTANT:
+            Automated PASS does not establish factual accuracy,
+            originality or publication approval.
+
+            For every story:
+
+            1. Verify the original sources.
+            2. Independently verify factual claims.
+            3. Write an original article.
+            4. Complete the description and source attribution.
+            5. Check originality.
+            6. Obtain human editorial approval.
+
+            Keep draft: true until approval.
 
             ${{ steps.fetch.outputs.body }}
+
           add-paths: |
             src/content/posts/**
             data/seen.json
+            data/editorial-review.md
+            data/editorial-review.md
