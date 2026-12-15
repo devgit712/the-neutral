@@ -1,4 +1,5 @@
-﻿---
+---
+import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import { getPosts, slugCategory, fmtDate } from '../lib/posts';
@@ -9,6 +10,7 @@ const posts = await getPosts();
 const lead = posts.find((p) => p.data.featured) ?? posts[0];
 const remaining = posts.filter((p) => p.id !== lead?.id);
 const side = remaining.slice(0, 4);
+const LeadBody = lead ? (await render(lead)).Content : null;
 const latest = remaining.slice(4, 16);
 
 const sections = CATEGORIES
@@ -62,6 +64,13 @@ const sections = CATEGORIES
               <p class="meta">
                 {fmtDate(lead.data.date)} · {lead.data.author}
               </p>
+
+              {LeadBody && (
+                <>
+                  <div class="lead-body" id="lead-body"><LeadBody /></div>
+                  <button type="button" class="see-more" id="see-more" aria-controls="lead-body" aria-expanded="false" hidden>See more</button>
+                </>
+              )}
             </article>
           </div>
 
@@ -110,4 +119,24 @@ const sections = CATEGORIES
     </>
   )}
 
+<script is:inline>
+(function () {
+  var box = document.getElementById('lead-body'), btn = document.getElementById('see-more');
+  if (!box || !btn) return;
+  function check() {
+    if (box.classList.contains('open')) return;
+    btn.hidden = box.scrollHeight <= box.clientHeight + 2;
+    box.classList.toggle('clamped', !btn.hidden);
+  }
+  btn.addEventListener('click', function () {
+    var open = box.classList.toggle('open');
+    box.classList.toggle('clamped', !open);
+    btn.textContent = open ? 'See less' : 'See more';
+    btn.setAttribute('aria-expanded', open);
+  });
+  window.addEventListener('load', check);
+  window.addEventListener('resize', check);
+  check();
+})();
+</script>
 </Base>
