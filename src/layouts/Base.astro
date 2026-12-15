@@ -12,7 +12,8 @@ const {
 const canonical = canonicalUrl ?? new URL(Astro.url.pathname, SITE_URL).href;
 const fullTitle = title === SITE_NAME ? `${SITE_NAME} | ${SITE_TAGLINE}` : `${title} | ${SITE_NAME}`;
 const posts = await getPosts();
-const cutoff = Date.now() - 48 * 3600 * 1000;
+const BREAKING_MS = 3600 * 1000; // a breaking story stays in the bar for 1 hour
+const cutoff = Date.now() - BREAKING_MS;
 const breaking = posts.filter((p) => p.data.breaking && p.data.date.valueOf() > cutoff).slice(0, 4);
 const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 ---
@@ -61,10 +62,40 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
       </nav>
     </header>
     {breaking.length > 0 && (
-      <div class="breaking-bar" aria-label="Breaking news"><div class="wrap breaking-inner">
+      <div class="breaking-bar" id="breaking-bar" aria-label="Breaking news"><div class="wrap breaking-inner">
         <strong>BREAKING</strong>
-        {breaking.map((p) => <a href={`/posts/${p.id}/`}>{p.data.title}</a>)}
+        <div class="ticker"><div class="ticker-track">
+          {breaking.map((p) => <a href={`/posts/${p.id}/`} data-until={p.data.date.valueOf() + BREAKING_MS}>{p.data.title}</a>)}
+        </div></div>
       </div></div>
+      <script is:inline>
+      (function () {
+        var bar = document.getElementById('breaking-bar');
+        if (!bar) return;
+        var tk = bar.querySelector('.ticker'), tr = bar.querySelector('.ticker-track');
+        function run() {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          tk.classList.remove('run');
+          var w = tk.clientWidth, t = tr.scrollWidth;
+          tk.style.setProperty('--w', w + 'px');
+          tk.style.setProperty('--d', ((w + t) / 70) + 's');
+          tk.classList.add('run');
+        }
+        function sync() {
+          var now = Date.now(), next = 0;
+          Array.prototype.forEach.call(tr.querySelectorAll('a'), function (a) {
+            var u = Number(a.getAttribute('data-until'));
+            if (u <= now) a.remove(); else if (!next || u < next) next = u;
+          });
+          if (!tr.children.length) { bar.remove(); return; }
+          if (next) setTimeout(sync, Math.min(next - now + 500, 2147483647));
+          run();
+        }
+        window.addEventListener('resize', run);
+        window.addEventListener('load', run);
+        sync();
+      })();
+      </script>
     )}
     <main class="wrap"><slot /></main>
     <footer class="site-footer">
@@ -98,7 +129,14 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
   .nav { display:flex; gap:1.15rem; overflow-x:auto; white-space:nowrap; padding-top:.65rem; padding-bottom:.7rem; border-top:1px solid var(--line); border-bottom:3px solid var(--accent); font-weight:700; font-size:.9rem; }
   .nav a[aria-current] { color:var(--accent); }
   .breaking-bar { background:var(--accent); color:#fff; padding:.5rem 0; font-size:.88rem; }
-  .breaking-inner { display:flex; gap:1rem; align-items:center; overflow-x:auto; white-space:nowrap; }
+  .breaking-inner { display:flex; gap:1rem; align-items:center; white-space:nowrap; }
+  .breaking-inner strong { flex:none; }
+  .ticker { position:relative; flex:1; min-width:0; overflow:hidden; height:1.5em; }
+  .ticker-track { display:inline-flex; }
+  .ticker-track a { margin-right:3rem; }
+  .ticker.run .ticker-track { position:absolute; left:0; top:0; animation:ticker-run var(--d,20s) linear infinite; }
+  .ticker.run:hover .ticker-track { animation-play-state:paused; }
+  @keyframes ticker-run { from { transform:translateX(-100%); } to { transform:translateX(var(--w,100%)); } }
   .breaking-bar a { color:#fff; }
   main { padding-top:1.5rem; padding-bottom:3rem; min-height:60vh; }
   h1,h2,h3 { line-height:1.2; letter-spacing:-.02em; }
