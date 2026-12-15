@@ -80,6 +80,61 @@
       "name": "BBC News",
       "url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
       "category": "Entertainment"
+    },
+    {
+      "name": "The Standard (Kenya)",
+      "url": "https://www.standardmedia.co.ke/rss/kenya.php",
+      "category": "Africa"
+    },
+    {
+      "name": "The Standard (Kenya)",
+      "url": "https://www.standardmedia.co.ke/rss/politics.php",
+      "category": "Politics"
+    },
+    {
+      "name": "The Standard (Kenya)",
+      "url": "https://www.standardmedia.co.ke/rss/business.php",
+      "category": "Business"
+    },
+    {
+      "name": "The Standard (Kenya)",
+      "url": "https://www.standardmedia.co.ke/rss/sports.php",
+      "category": "Sports"
+    },
+    {
+      "name": "The Standard (Kenya)",
+      "url": "https://www.standardmedia.co.ke/rss/entertainment.php",
+      "category": "Entertainment"
+    },
+    {
+      "name": "The Standard (Kenya)",
+      "url": "https://www.standardmedia.co.ke/rss/world.php",
+      "category": "World"
+    },
+    {
+      "name": "Nation (Kenya)",
+      "url": "https://nation.africa/kenya/rss.xml",
+      "category": "Africa"
+    },
+    {
+      "name": "Capital FM Kenya",
+      "url": "https://www.capitalfm.co.ke/news/feed/",
+      "category": "Africa"
+    },
+    {
+      "name": "Kenyans.co.ke",
+      "url": "https://www.kenyans.co.ke/feeds/news?_wrapper_format=html",
+      "category": "Africa"
+    },
+    {
+      "name": "KBC",
+      "url": "https://www.kbc.co.ke/feed/",
+      "category": "Africa"
+    },
+    {
+      "name": "Kenya News Agency",
+      "url": "https://www.kenyanews.go.ke/feed/",
+      "category": "Africa"
     }
   ],
   "fulltext_feeds": [

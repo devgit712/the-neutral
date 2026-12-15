@@ -45,12 +45,12 @@ async function load(){stories=await api('stories');render()}
 $('view').onchange=()=>load().catch(e=>say(e.message));
 $('import').onclick=async()=>{
   $('import').disabled=true;say('Importing…');
-  try{await load();const first=await api('headlines?feed=0').catch(e=>{if(/password/i.test(e.message))throw e;return{total:16,items:[]}});
+  try{await load();const first=await api('headlines?feed=0').catch(e=>{if(/password/i.test(e.message))throw e;return{total:27,items:[]}});
     const rest=await Promise.allSettled([...Array(first.total-1)].map((_,i)=>api('headlines?feed='+(i+1))));
     const all=first.items.concat(rest.flatMap(r=>r.value?.items||[])).filter(h=>Date.now()-h.time<864e5);
     fetched=[...new Map(all.map(h=>[h.link,h])).values()].sort((a,b)=>b.time-a.time);
     const bad=rest.filter(r=>r.status==='rejected').length;
-    $('view').value='new';render();say(fetched.length+' headlines from the last 24 hours.'+(bad?' '+bad+' feeds failed.':''))
+    $('view').value='new';render();say(fetched.length+' headlines from the last 24 hours.'+(bad?' '+bad+' feeds failed: '+[...new Set(rest.filter(r=>r.status==='rejected').map(r=>r.reason.message))].join('; '):''))
   }catch(e){say(e.message)}$('import').disabled=false};
 function open(s){cur={...s};F.forEach(k=>$(k).value=s[k]||(k==='category'?'World':''));$('breaking').checked=!!s.breaking;$('featured').checked=!!s.featured;$('body').innerHTML=s.body||'<p><br></p>';cover(s.cover);$('coverfile').value='';
   $('srcs').replaceChildren(...(s.sources||[]).map(x=>{const a=el('a','Read original: '+x.name);a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';return a}));
