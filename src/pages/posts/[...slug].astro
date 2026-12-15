@@ -25,13 +25,13 @@ const jsonLd = {
 };
 const credits = post.data.sources.length > 0 ? post.data.sources : post.data.sourceUrl ? [{ name: post.data.source ?? 'Original source', url: post.data.sourceUrl }] : [];
 ---
-<Base title={post.data.title} description={post.data.description || undefined} image={post.data.image} type="article" canonicalUrl={canonical}>Url={post.data.canonicalUrl}>
+<Base title={post.data.title} description={post.data.description || undefined} image={post.data.image} type="article" canonicalUrl={canonical}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   <article class="article">
     <p class="kicker">{post.data.breaking && <span class="tag-breaking">Breaking</span>}<a href={`/category/${slugCategory(post.data.category)}/`}>{post.data.category}</a></p>
     <h1>{post.data.title}</h1>
-    <p class="meta">By {post.data.author}{post.data.authorRole ? `, ${post.data.authorRole}` : ''} Â· Published {fmtDate(post.data.date)}{post.data.updatedDate ? ` Â· Updated ${fmtDate(post.data.updatedDate)}` : ''}</p>
-    {post.data.image && <figure><img src={post.data.image} alt={post.data.imageAlt ?? post.data.imageCaption ?? post.data.title} width={post.data.imageWidth} height={post.data.imageHeight} loading="eager" /><figcaption>{post.data.imageCaption}{post.data.imageCredit ? ` Â· Image: ${post.data.imageCredit}` : ''}{post.data.imageDate ? ` Â· Image date: ${fmtDate(imgDate)}` : ''}</figcaption></figure>}
+    <p class="meta">By {post.data.author}{post.data.authorRole ? `, ${post.data.authorRole}` : ''} · Published {fmtDate(post.data.date)}{post.data.updatedDate ? ` · Updated ${fmtDate(post.data.updatedDate)}` : ''}</p>
+    {post.data.image && <figure><img src={post.data.image} alt={post.data.imageAlt ?? post.data.imageCaption ?? post.data.title} width={post.data.imageWidth} height={post.data.imageHeight} loading="eager" /><figcaption>{post.data.imageCaption}{post.data.imageCredit ? ` · Image: ${post.data.imageCredit}` : ''}{post.data.imageDate ? ` · Image date: ${fmtDate(imgDate)}` : ''}</figcaption></figure>}
     <div class="body"><Content /></div>
     {post.data.correction && <aside class="sources"><strong>Correction/update:</strong> {post.data.correction}</aside>}
     {credits.length > 0 && <div class="sources"><strong>Sources and further reading:</strong><ul>{credits.map((c) => <li><a href={c.url} rel="noopener noreferrer nofollow" target="_blank">{c.name}</a></li>)}</ul>{post.data.license && <p>Licence: {post.data.license}</p>}</div>}

@@ -9,7 +9,7 @@ export function getStaticPaths() {
 }
 
 const { name } = Astro.props;
-const posts = (await getPosts()).filter((p) => p.data.category === name);
+const posts = (await getPosts()).filter((p) => p.data.category.toLowerCase() === name.toLowerCase());
 ---
 <Base title={name} description={`Latest ${name} news and analysis.`}>
   <h1>{name}</h1>

@@ -55,8 +55,9 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
         </form>
       </div>
       <nav class="wrap nav" aria-label="Main navigation">
-        <a href="/">Home</a>
-        {CATEGORIES.map((c) => <a href={`/category/${slugCategory(c)}/`}>{c}</a>)}
+        <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Home</a>
+        <a href="/latest/" aria-current={Astro.url.pathname.startsWith('/latest') ? 'page' : undefined}>Latest</a>
+        {CATEGORIES.map((c) => <a href={`/category/${slugCategory(c)}/`} aria-current={Astro.url.pathname.startsWith(`/category/${slugCategory(c)}`) ? 'page' : undefined}>{c}</a>)}
       </nav>
     </header>
     {breaking.length > 0 && (
@@ -95,6 +96,7 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
   .search-form input { padding:.65rem .8rem; border:1px solid #cbd3dc; border-radius:4px; background:#fff; color:#17202b; min-width:14rem; }
   .search-form button { border:0; border-radius:4px; background:var(--navy); color:white; padding:.6rem .9rem; font-weight:700; cursor:pointer; }
   .nav { display:flex; gap:1.15rem; overflow-x:auto; white-space:nowrap; padding-top:.65rem; padding-bottom:.7rem; border-top:1px solid var(--line); border-bottom:3px solid var(--accent); font-weight:700; font-size:.9rem; }
+  .nav a[aria-current] { color:var(--accent); }
   .breaking-bar { background:var(--accent); color:#fff; padding:.5rem 0; font-size:.88rem; }
   .breaking-inner { display:flex; gap:1rem; align-items:center; overflow-x:auto; white-space:nowrap; }
   .breaking-bar a { color:#fff; }
