@@ -1,0 +1,59 @@
+﻿---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const pageSize = 18;
+  const posts = await getPosts();
+  const totalPages = Math.ceil(posts.length / pageSize);
+
+  return Array.from(
+    { length: Math.max(0, totalPages - 1) },
+    (_, index) => {
+      const page = index + 2;
+
+      return {
+        params: { page: String(page) },
+        props: { page, totalPages }
+      };
+    }
+  );
+}
+
+const pageSize = 18;
+const { page, totalPages } = Astro.props;
+const posts = await getPosts();
+
+const current = posts.slice(
+  (page - 1) * pageSize,
+  page * pageSize
+);
+---
+
+<Base
+  title={`Latest News - Page ${page}`}
+  description={`Latest news page ${page} from The Neutral.`}
+>
+  <h1>Latest News</h1>
+
+  <div class="grid">
+    {current.map((post) => <PostCard post={post} />)}
+  </div>
+
+  <nav aria-label="Pagination" style="display:flex;gap:1rem;margin-top:2rem">
+    {page > 2 && (
+      <a href={`/latest/${page - 1}/`}>← Previous</a>
+    )}
+
+    {page === 2 && (
+      <a href="/latest/">← Previous</a>
+    )}
+
+    <span>Page {page} of {totalPages}</span>
+
+    {page < totalPages && (
+      <a href={`/latest/${page + 1}/`}>Next →</a>
+    )}
+  </nav>
+</Base>

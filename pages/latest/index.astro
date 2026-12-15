@@ -1,0 +1,38 @@
+﻿---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts } from '../../lib/posts';
+
+const pageSize = 18;
+const posts = await getPosts();
+
+const pages = Math.ceil(posts.length / pageSize);
+const current = posts.slice(0, pageSize);
+---
+
+<Base
+  title="Latest News"
+  description="The latest news and stories from The Neutral."
+>
+  <h1>Latest News</h1>
+
+  {current.length === 0 ? (
+    <p>No published stories are currently available.</p>
+  ) : (
+    <div class="grid">
+      {current.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+  )}
+
+  {pages > 1 && (
+    <nav
+      aria-label="Pagination"
+      style="display:flex;gap:1rem;margin-top:2rem"
+    >
+      <span>Page 1 of {pages}</span>
+      <a href="/latest/2/">Next →</a>
+    </nav>
+  )}
+</Base>
