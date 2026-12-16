@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
 import { getPosts, slugCategory, fmtDate } from '../../lib/posts';
+import TimeAgo from '../../components/TimeAgo.astro';
 import { SITE_NAME, SITE_URL } from '../../config';
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -30,7 +31,7 @@ const credits = post.data.sources.length > 0 ? post.data.sources : post.data.sou
   <article class="article">
     <p class="kicker">{post.data.breaking && <span class="tag-breaking">Breaking</span>}<a href={`/category/${slugCategory(post.data.category)}/`}>{post.data.category}</a></p>
     <h1>{post.data.title}</h1>
-    <p class="meta">By {post.data.author}{post.data.authorRole ? `, ${post.data.authorRole}` : ''} · Published {fmtDate(post.data.date)}{post.data.updatedDate ? ` · Updated ${fmtDate(post.data.updatedDate)}` : ''}</p>
+    <p class="meta">By {post.data.author}{post.data.authorRole ? `, ${post.data.authorRole}` : ''} · Published <TimeAgo date={post.data.date} />{post.data.updatedDate ? ` · Updated ${fmtDate(post.data.updatedDate)}` : ''}</p>
     {post.data.image && <figure><img src={post.data.image} alt={post.data.imageAlt ?? post.data.imageCaption ?? post.data.title} width={post.data.imageWidth} height={post.data.imageHeight} loading="eager" /><figcaption>{post.data.imageCaption}{post.data.imageCredit ? ` · Image: ${post.data.imageCredit}` : ''}{post.data.imageDate ? ` · Image date: ${fmtDate(imgDate)}` : ''}</figcaption></figure>}
     <div class="body"><Content /></div>
     {post.data.correction && <aside class="sources"><strong>Correction/update:</strong> {post.data.correction}</aside>}

@@ -1,0 +1,5 @@
+---
+import { fmtDate } from '../lib/posts';
+const { date } = Astro.props;
+---
+<time datetime={date.toISOString()} data-ago>{fmtDate(date)}</time>

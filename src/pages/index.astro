@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
+import TimeAgo from '../components/TimeAgo.astro';
 import { getPosts, slugCategory, fmtDate } from '../lib/posts';
 import { SITE_NAME, CATEGORIES } from '../config';
 
@@ -62,7 +63,7 @@ const sections = CATEGORIES
               )}
 
               <p class="meta">
-                {fmtDate(lead.data.date)} · {lead.data.author}
+                <TimeAgo date={lead.data.date} /> · {lead.data.author}
               </p>
 
               {LeadBody && (

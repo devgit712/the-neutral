@@ -1,5 +1,6 @@
 ---
 import { fmtDate, slugCategory } from '../lib/posts';
+import TimeAgo from './TimeAgo.astro';
 const { post, showSummary = true } = Astro.props;
 const url = `/posts/${post.id}/`;
 ---
@@ -11,5 +12,5 @@ const url = `/posts/${post.id}/`;
   </p>
   <h3><a href={url}>{post.data.title}</a></h3>
   {showSummary && post.data.description && <p class="summary">{post.data.description}</p>}
-  <p class="meta">{fmtDate(post.data.date)} · {post.data.author}</p>
+  <p class="meta"><TimeAgo date={post.data.date} /> · {post.data.author}</p>
 </article>
