@@ -45,7 +45,7 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
     <slot name="head" />
   </head>
   <body>
-    <div class="topbar"><div class="wrap topbar-row"><span>{today}</span><a href="/rss.xml">RSS feed</a></div></div>
+    <div class="topbar"><div class="wrap topbar-row"><span>{today}</span></div></div>
     <header class="site-header">
       <div class="wrap header-row">
         <a class="brand" href="/" aria-label={`${SITE_NAME} home`}>THE <span>NEUTRAL</span></a>
