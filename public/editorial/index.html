@@ -20,7 +20,7 @@ main{max-width:900px;margin:auto;padding:1rem}li{list-style:none;background:#fff
 <script>
 const $=id=>document.getElementById(id),F=['title','description','category','author','caption','credit'];
 let fetched=[],stories=[],cur=null,dirty=false,range=null;
-'World,Africa,Politics,Business,Technology,Science,Health,Sports,Entertainment,Opinion'.split(',').forEach(c=>$('category').add(new Option(c)));
+'World,Africa,Politics,Business,Technology,Science,Health,Sports,Entertainment,Opinion,Business and Economy,Economy,Industry,Money,Energy,Capital Market,Editorial Opinion,Feature,Analysis,Explainer,Fact check,Celebrities,TV Shows,Movies,Music,US,Europe,Asia,Facts and Lifehacks,Celebrity Biographies,Guides,Stories,Fashion and Style,People,Family Relationships,Football,Athletics,Boxing,Education'.split(',').forEach(c=>$('category').add(new Option(c)));
 $('pw').value=sessionStorage.getItem('pw')||'';
 async function api(path,data){
   const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:{authorization:'Bearer '+encodeURIComponent($('pw').value)},body:data&&JSON.stringify(data)});

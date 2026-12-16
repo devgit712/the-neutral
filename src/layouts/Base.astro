@@ -1,4 +1,5 @@
 ---
+import SectionMenu from '../components/SectionMenu.astro';
 import { SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION, SITE_URL, CATEGORIES, GOOGLE_VERIFICATION } from '../config';
 import { getPosts, slugCategory } from '../lib/posts';
 const {
@@ -49,11 +50,7 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
     <header class="site-header">
       <div class="wrap header-row">
         <a class="brand" href="/" aria-label={`${SITE_NAME} home`}>THE <span>NEUTRAL</span></a>
-        <form action="/search/" method="get" class="search-form" role="search">
-          <label class="sr-only" for="site-search">Search news</label>
-          <input id="site-search" type="search" name="q" placeholder="Search news…" aria-label="Search news" />
-          <button type="submit">Search</button>
-        </form>
+        <SectionMenu />
       </div>
       <nav class="wrap nav" aria-label="Main navigation">
         <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Home</a>
@@ -167,9 +164,11 @@ const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'nu
   h2.section { border-top:3px solid var(--navy); padding-top:.65rem; margin-top:2.5rem; font-size:1.35rem; }
   .grid { display:grid; gap:1.35rem; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); }
   .hero { display:grid; gap:1.5rem; grid-template-columns:minmax(0,2fr) minmax(260px,1fr); }
+  .site-header { position:relative; }
   .header-row { flex-direction:column; justify-content:center; }
   .brand { display:block; text-align:center; font-size:clamp(2.4rem,9vw,4.8rem); font-weight:900; letter-spacing:1px; padding-bottom:.4rem;
     text-shadow:1px 1px 0 #c3ccd6, 2px 2px 0 #b3bdc9, 3px 3px 0 #a3aebc, 4px 4px 0 #939fae, 5px 5px 0 #8390a0, 6px 6px 0 #737f90, 9px 10px 12px rgba(0,0,0,.3); }
+  @media (min-width:981px) { .site-header .header-row { padding-top:3.4rem; } }
   .brand:hover { text-decoration:none; color:var(--navy); }
   @media (max-width:760px) { .hero { grid-template-columns:1fr; } .search-form { width:100%; } .search-form input { min-width:0; flex:1; } }
   .hero > div:first-child { display:flex; flex-direction:column; min-width:0; }

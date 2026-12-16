@@ -10,3 +10,15 @@ export const CATEGORIES = [
 ];
 // Paste only the verification token from Google Search Console, if using meta-tag verification.
 export const GOOGLE_VERIFICATION = '';
+
+// Drop-down menu groups. A group page also shows everything in its sub-groups.
+export const MENU: { name: string; items: string[]; also?: string[] }[] = [
+  { name: 'Business and Economy', items: ['Economy', 'Technology', 'Industry', 'Money', 'Energy', 'Capital Market'], also: ['Business'] },
+  { name: 'Editorial Opinion', items: ['Feature', 'Analysis', 'Explainer', 'Fact check'], also: ['Opinion'] },
+  { name: 'Entertainment', items: ['Celebrities', 'TV Shows', 'Movies', 'Music'] },
+  { name: 'World', items: ['Africa', 'US', 'Europe', 'Asia'] },
+  { name: 'Facts and Lifehacks', items: ['Celebrity Biographies', 'Guides', 'Stories', 'Fashion and Style', 'People', 'Family Relationships'] },
+  { name: 'Sports', items: ['Football', 'Athletics', 'Boxing'] },
+  { name: 'Politics', items: [] },
+  { name: 'Education', items: [] },
+];

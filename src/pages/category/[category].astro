@@ -2,14 +2,17 @@
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
 import { getPosts, slugCategory } from '../../lib/posts';
-import { CATEGORIES } from '../../config';
+import { CATEGORIES, MENU } from '../../config';
 
 export function getStaticPaths() {
-  return CATEGORIES.map((name) => ({ params: { category: slugCategory(name) }, props: { name } }));
+  const names = [...new Set([...CATEGORIES, ...MENU.flatMap((g) => [g.name, ...g.items])])];
+  return names.map((name) => ({ params: { category: slugCategory(name) }, props: { name } }));
 }
 
 const { name } = Astro.props;
-const posts = (await getPosts()).filter((p) => p.data.category.toLowerCase() === name.toLowerCase());
+const group = MENU.find((g) => g.name === name);
+const wanted = [name, ...(group?.items ?? []), ...(group?.also ?? [])].map(slugCategory);
+const posts = (await getPosts()).filter((p) => wanted.includes(slugCategory(p.data.category)));
 ---
 <Base title={name} description={`Latest ${name} news and analysis.`}>
   <h1>{name}</h1>
